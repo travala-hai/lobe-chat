@@ -1,5 +1,5 @@
 import { KnowledgeBaseItem } from '@lobechat/types';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, or } from 'drizzle-orm';
 
 import { NewKnowledgeBase, knowledgeBaseFiles, knowledgeBases } from '../schemas';
 import { LobeChatDatabase } from '../type';
@@ -66,7 +66,12 @@ export class KnowledgeBaseModel {
         updatedAt: knowledgeBases.updatedAt,
       })
       .from(knowledgeBases)
-      .where(eq(knowledgeBases.userId, this.userId))
+      .where(
+        or(
+          eq(knowledgeBases.userId, this.userId), // Condition 1: userId matches
+          eq(knowledgeBases.isPublic, true), // Condition 2: isPublic is true
+        ),
+      )
       .orderBy(desc(knowledgeBases.updatedAt));
 
     return data as KnowledgeBaseItem[];

@@ -108,7 +108,11 @@ RUN \
     && pnpm init \
     && pnpm add pg drizzle-orm
 
+RUN corepack enable pnpm
+
 COPY . .
+
+RUN pnpm add @aws-sdk/client-bedrock-runtime --filter @lobehub/model-runtime && pnpm install
 
 # run build standalone for docker version
 RUN npm run build:docker
